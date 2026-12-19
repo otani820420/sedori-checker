@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>せどり相場チェッカー</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--text:#1b2133;--sub:#6b7488;--line:#e6e9f2;--accent:#4f46e5;--accent2:#06b6d4;--ok:#0f9d58;--okbg:#e3f6ec;--warn:#b7791f;--warnbg:#fdf3d8;--ng:#d93a3a;--ngbg:#fde8e8;--shadow:0 6px 24px rgba(40,50,90,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--text:#eef0f8;--sub:#99a1b8;--line:#272c44;--accent:#8b83ff;--accent2:#35d0e6;--ok:#4ade80;--okbg:#10321f;--warn:#f5c451;--warnbg:#3a2f0e;--ng:#ff7b7b;--ngbg:#3d1818;--shadow:0 6px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--text:#eef0f8;--sub:#99a1b8;--line:#272c44;--accent:#8b83ff;--accent2:#35d0e6;--ok:#4ade80;--okbg:#10321f;--warn:#f5c451;--warnbg:#3a2f0e;--ng:#ff7b7b;--ngbg:#3d1818;--shadow:0 6px 24px rgba(0,0,0,.35)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:28px 20px 56px}
+.hero h1{margin:0;font-size:24px;letter-spacing:.02em}
+.hero p{margin:6px 0 0;opacity:.9;font-size:14px}
+main{max-width:600px;margin:-36px auto 0;padding:0 14px 32px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.ttl{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.06em;margin:0 0 6px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px;font-weight:600}
+input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-size:17px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+button.ghost{background:var(--bg);color:var(--accent);box-shadow:none;border:1.5px solid var(--accent)}
+button:disabled{opacity:.55}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;margin-top:14px}
+.note{font-size:12.5px;color:var(--sub);margin:10px 0 0;line-height:1.6}
+.hidden{display:none}
+.pname{font-size:18px;font-weight:700;margin:0 0 4px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{border-radius:14px;padding:14px 10px;text-align:center}
+.tile small{display:block;font-size:12px;opacity:.8;font-weight:600}
+.tile b{display:block;font-size:18px;margin-top:2px}
+.tile span{font-size:12px}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.ng{background:var(--ngbg);color:var(--ng)}
+.profit{text-align:center;margin:18px 0 6px}
+.profit small{color:var(--sub);font-size:13px;font-weight:600}
+.profit .big{font-size:40px;font-weight:800;line-height:1.2}
+.profit .roi{font-size:14px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+td{padding:9px 0;border-bottom:1px dashed var(--line)}td:last-child{text-align:right;font-weight:600}
+.hold{border:2px solid var(--accent);background:linear-gradient(180deg,var(--card),var(--bg))}
+.trend{font-size:22px;font-weight:800;margin:6px 0}
+ul{margin:6px 0 0;padding-left:20px;font-size:14.5px}li{margin:3px 0}
+.h4{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 2px}
+.src a{color:var(--accent);word-break:break-all}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="hero"><h1>🔍 せどり相場チェッカー</h1><p>型番と仕入れ価格を入れるだけ。相場・利益・寝かせ判定まで。</p></div>
+<main>
+<div class="card">
+  <p class="ttl">STEP 1 商品を入力</p>
+  <label for="model">型番(または商品名)</label>
+  <input id="model" placeholder="例: WH-1000XM5" autocomplete="off">
+  <div class="row">
+    <div><label for="price">仕入れ価格(円)</label><input id="price" type="number" inputmode="numeric" placeholder="18000"></div>
+    <div><label for="cond">商品の状態</label><select id="cond"><option value="new">新品</option><option value="used">中古</option></select></div>
+  </div>
+  <details>
+    <summary>⚙ 販売先・手数料の設定</summary>
+    <div class="row">
+      <div><label for="plat">販売先</label>
+        <select id="plat"><option value="10">メルカリ</option><option value="10">ヤフオク</option><option value="5">ヤフーフリマ</option><option value="4.5">ラクマ</option><option value="15">Amazon</option><option value="0">手数料なし</option></select></div>
+      <div><label for="fee">手数料率(%)</label><input id="fee" type="number" step="0.1" value="10"></div>
+      <div><label for="ship">送料・梱包費(円)</label><input id="ship" type="number" value="750"></div>
+      <div><label for="minp">最低ほしい利益(円)</label><input id="minp" type="number" value="1000"></div>
+    </div>
+  </details>
+  <button id="go" type="button">相場を調べて判定する</button>
+  <p class="note" id="msg"></p>
+</div>
+
+<div id="res" class="hidden">
+  <div class="card">
+    <p class="ttl">STEP 2 判定結果</p>
+    <p class="pname" id="pname"></p>
+    <div class="tiles"><div class="tile" id="t1"></div><div class="tile" id="t2"></div></div>
+    <div class="profit"><small>想定利益</small><div class="big" id="profit"></div><div class="roi" id="roi"></div></div>
+    <table id="tbl"></table>
+    <details>
+      <summary>✏ 相場の数字を直す</summary>
+      <div class="row">
+        <div><label for="mNew">新品の相場(円)</label><input id="mNew" type="number"></div>
+        <div><label for="mUsed">中古の売れ価格(円)</label><input id="mUsed" type="number"></div>
+      </div>
+      <p class="note">AIの推定値です。直すと判定がすぐ再計算されます。</p>
+    </details>
+    <div id="notes" class="note"></div>
+    <div id="src" class="note src"></div>
+  </div>
+
+  <div class="card hold hidden" id="holdCard">
+    <p class="ttl">💤 寝かせたらどうなる?</p>
+    <p style="margin:0;font-size:14.5px">いまの相場だと赤字になりそうです。保管して値上がりを待つ価値があるか、AIに調べさせます。</p>
+    <button class="ghost" id="holdBtn" type="button">寝かせ判定をする</button>
+    <p class="note" id="holdMsg"></p>
+    <div id="holdOut" class="hidden">
+      <div class="trend" id="trend"></div>
+      <table id="htbl"></table>
+      <div class="h4">値上がり・値下がりの理由</div><ul id="reasons"></ul>
+      <div class="h4">リスク</div><ul id="risks"></ul>
+      <p class="note" id="hsum"></p>
+      <div id="hsrc" class="note src"></div>
+    </div>
+  </div>
+  <p class="note" style="padding:0 6px">※相場・将来予測はAIによる検索時点の推定で、保証ではありません。仕入れ前に、メルカリ・ヤフオクの売り切れ/落札履歴で必ず確認してください。</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const yen=n=>Number.isFinite(n)?(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP'):'—';
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:NaN};
+let meta={notes:'',sources:[]}, cur={};
+
+async function askJSON(prompt){
+  const hdr={'Content-Type':'application/json'};
+  try{const c=localStorage.getItem('ac');if(c)hdr['x-access-code']=c}catch(e){}
+  const call=()=>fetch('/api/ask',{method:'POST',headers:hdr,body:JSON.stringify({prompt})});
+  let res=await call();
+  if(res.status===401){
+    const c=window.prompt('アクセスコードを入力してください');
+    if(!c)throw new Error('auth');
+    try{localStorage.setItem('ac',c)}catch(e){}
+    hdr['x-access-code']=c;res=await call();
+  }
+  if(!res.ok)throw new Error('api '+res.status);
+  const d=await res.json();
+  const m=String(d.text||'').match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('parse');
+  const r=JSON.parse(m[0]);
+  if(Array.isArray(d.sources)&&d.sources.length)r.sources=d.sources;
+  return r;
+}
+
+
+$('plat').addEventListener('change',()=>{$('fee').value=$('plat').value});
+['mNew','mUsed','price','cond','fee','ship','minp'].forEach(id=>$(id).addEventListener('input',()=>{if(!$('res').classList.contains('hidden'))render()}));
+
+function tile(el,cls,label,main,sub){el.className='tile '+cls;el.textContent='';
+  [['small',label],['b',main],['span',sub]].forEach(([t,x])=>{const e=document.createElement(t);e.textContent=x;el.appendChild(e)})}
+function fillRows(tb,rows){tb.textContent='';rows.forEach(([a,b])=>{const tr=document.createElement('tr');const d1=document.createElement('td');d1.textContent=a;const d2=document.createElement('td');d2.textContent=b;tr.append(d1,d2);tb.appendChild(tr)})}
+function fillList(ul,arr){ul.textContent='';(Array.isArray(arr)?arr:[]).slice(0,5).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);ul.appendChild(li)})}
+function fillSrc(box,arr){box.textContent='';(Array.isArray(arr)?arr:[]).slice(0,6).forEach(s=>{
+  if(!s||typeof s.url!=='string'||!/^https?:\/\//.test(s.url))return;
+  const d=document.createElement('div');const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=String(s.title||s.url);d.appendChild(a);box.appendChild(d)})}
+
+function render(){
+  const price=num($('price').value), used=$('cond').value==='used';
+  const market=num(used?$('mUsed').value:$('mNew').value);
+  const fee=num($('fee').value)||0, ship=num($('ship').value)||0, minp=num($('minp').value)||0;
+  if(!Number.isFinite(price)||!Number.isFinite(market)||market<=0){
+    tile($('t1'),'warn','価格','相場不明','');tile($('t2'),'warn','利益','判定不可','');
+    $('profit').textContent='—';$('roi').textContent='「相場の数字を直す」に数字を入力してください';$('tbl').textContent='';$('holdCard').classList.add('hidden');return}
+  const ratio=price/market;
+  if(ratio<=0.9)tile($('t1'),'ok','仕入れ価格','相場より安い',Math.round((1-ratio)*100)+'%安');
+  else if(ratio<=1.1)tile($('t1'),'warn','仕入れ価格','ほぼ相場','相場どおり');
+  else tile($('t1'),'ng','仕入れ価格','相場より高い',Math.round((ratio-1)*100)+'%高');
+  const feeAmt=market*fee/100, profit=market-feeAmt-ship-price, roi=profit/price*100;
+  if(profit>=minp)tile($('t2'),'ok','転売利益','利益が出る','仕入れOK');
+  else if(profit>0)tile($('t2'),'warn','転売利益','利益は薄い','要検討');
+  else tile($('t2'),'ng','転売利益','赤字の見込み','見送り or 寝かせ');
+  const p=$('profit');p.textContent=yen(profit);p.style.color=profit>=minp?'var(--ok)':profit>0?'var(--warn)':'var(--ng)';
+  $('roi').textContent='利益率 '+(Number.isFinite(roi)?roi.toFixed(1):'—')+'%';
+  fillRows($('tbl'),[['想定売値('+(used?'中古':'新品')+')',yen(market)],['仕入れ価格',yen(price)],['相場との差',yen(price-market)],['販売手数料('+fee+'%)',yen(-feeAmt)],['送料・梱包費',yen(-ship)]]);
+  cur={market,price,fee,ship,used,profit};
+  $('holdCard').classList.toggle('hidden',!(profit<=0));
+}
+
+$('go').addEventListener('click',async()=>{
+  const model=$('model').value.trim(), price=num($('price').value);
+  if(!model||!Number.isFinite(price)||price<=0){$('msg').textContent='型番と仕入れ価格を入力してください。';return}
+  const btn=$('go');btn.disabled=true;$('holdOut').classList.add('hidden');$('holdMsg').textContent='';
+  $('msg').innerHTML='<span class="spin"></span>ネット上の価格を検索中…(20〜40秒ほど)';
+  try{
+    const prompt='あなたは日本のせどり・転売のリサーチ担当です。型番または商品名「'+model+'」について、Web検索で日本国内のネット価格を調べ、次のJSONだけを返してください。前置きやコードブロックは不要です。\n'+
+    '{"name":"正式な商品名","newPrice":新品の実売価格の中央値(円・数値),"usedPrice":メルカリ・ヤフオク・ヤフーフリマ等で中古が売れた価格(売り切れ・落札)の中央値(円・数値),"notes":"型番違い・在庫・価格の注意点を日本語で1〜2文","sources":[{"title":"","url":""}]}\n'+
+    'ルール: 出品中の希望価格ではなく、できるだけ売れた価格を重視する。分からない項目はnull。数値は円単位の数字のみ。型番が曖昧なら最も可能性の高い商品を選び、notesに書く。';
+    const r=await askJSON(prompt);
+    cur.name=String(r.name||model);$('pname').textContent=cur.name;
+    $('mNew').value=+r.newPrice?Math.round(r.newPrice):'';
+    $('mUsed').value=+r.usedPrice?Math.round(r.usedPrice):'';
+    $('notes').textContent=String(r.notes||'');fillSrc($('src'),r.sources);
+    $('res').classList.remove('hidden');render();$('msg').textContent='';
+    $('res').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    $('msg').textContent='検索に失敗しました。少し待ってもう一度お試しください。';
+  }finally{btn.disabled=false}
+});
+
+$('holdBtn').addEventListener('click',async()=>{
+  const btn=$('holdBtn');btn.disabled=true;
+  $('holdMsg').innerHTML='<span class="spin"></span>将来の価格動向を調べています…(20〜40秒ほど)';
+  try{
+    const nm=cur.name||$('model').value.trim();
+    const prompt='あなたは日本の転売・コレクター市場に詳しいリサーチ担当です。「'+nm+'」('+(cur.used?'中古':'新品')+'、現在の売れ価格の目安'+Math.round(cur.market)+'円)を、今すぐ売ると赤字になる状況で、保管して寝かせれば値上がりするかをWeb検索して判断してください。生産終了・限定品・後継機の有無・コレクター需要・過去の価格推移・家電やデジタル機器は陳腐化しやすい点などを考慮します。次のJSONだけを返してください。前置きやコードブロックは不要です。\n'+
+    '{"trend":"up か flat か down","years":値上がりのピークや売り時までの目安年数(数値・上がらなそうならnull),"futurePrice":その時点の売れ価格の予想(円・数値・不明ならnull),"reasons":["根拠を日本語で短く(最大4つ)"],"risks":["リスクを日本語で短く(最大3つ)"],"summary":"結論と、寝かせるべきか手放すべきかの助言を2〜3文で","sources":[{"title":"","url":""}]}\n'+
+    'ルール: 根拠が弱いときは無理に「up」にせず、flatかdownにして正直に書く。';
+    const r=await askJSON(prompt);
+    const T={up:['📈 値上がりしそう','var(--ok)'],flat:['➡ 横ばいの見込み','var(--warn)'],down:['📉 値下がりしそう','var(--ng)']}[r.trend]||['❓ 判断が難しい','var(--sub)'];
+    const tr=$('trend');tr.textContent=T[0];tr.style.color=T[1];
+    const yrs=+r.years>0?r.years:null, fp=+r.futurePrice>0?+r.futurePrice:null;
+    const rows=[['目安の保管期間',yrs?('約'+yrs+'年'):'寝かせる意味は薄い']];
+    if(fp){rows.push(['将来の予想売値',yen(fp)]);
+      const fprofit=fp-fp*cur.fee/100-cur.ship-cur.price;rows.push(['そのときの想定利益',yen(fprofit)])}
+    fillRows($('htbl'),rows);
+    fillList($('reasons'),r.reasons);fillList($('risks'),r.risks);
+    $('hsum').textContent=String(r.summary||'');fillSrc($('hsrc'),r.sources);
+    $('holdOut').classList.remove('hidden');$('holdMsg').textContent='※保管場所・資金の拘束・劣化のコストは含まれていません。';
+  }catch(e){
+    $('holdMsg').textContent='検索に失敗しました。少し待ってもう一度お試しください。';
+  }finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
